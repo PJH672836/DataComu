@@ -34,6 +34,14 @@ def db_ratio(numerator, denominator=1.0):
 
 
 
+def path_gain(distance, reference=1.0, exponent=2.0, reference_loss_db=0.0):
+    if distance <= 0 or reference <= 0:
+        raise ValueError("Distances must be positive")
+    loss = reference_loss_db + 10 * exponent * np.log10(max(distance / reference, 1))
+    return float(10 ** (-loss / 20))
+
+
+
 class StreamingFilter:
     def __init__(self, cutoff, kind, order=6):
         self.sos = signal.butter(order, cutoff, btype=kind, fs=SAMPLE_RATE, output="sos")
@@ -52,6 +60,19 @@ def lowpass(cutoff=VOICE_CUTOFF):
 
 def bandpass(center):
     return StreamingFilter((center - BAND_HALF_WIDTH, center + BAND_HALF_WIDTH), "bandpass")
+
+
+
+class FMModulator:
+    def __init__(self, center):
+        self.center = center
+        self.phase = 0.0
+
+    def process(self, audio):
+        frequency = self.center + FM_DEVIATION * np.clip(audio, -1, 1)
+        phase = self.phase + (2 * np.pi / SAMPLE_RATE) * np.cumsum(frequency)
+        self.phase = phase[-1] % (2 * np.pi)
+        return SignalBlock(np.cos(phase))
 
 
 
