@@ -34,6 +34,11 @@ def db_ratio(numerator, denominator=1.0):
 
 
 
+def awgn(rng, noise_power, count=BLOCK_SAMPLES):
+    return rng.normal(0, np.sqrt(noise_power), count)
+
+
+
 def path_gain(distance, reference=1.0, exponent=2.0, reference_loss_db=0.0):
     if distance <= 0 or reference <= 0:
         raise ValueError("Distances must be positive")
@@ -73,6 +78,26 @@ class FMModulator:
         phase = self.phase + (2 * np.pi / SAMPLE_RATE) * np.cumsum(frequency)
         self.phase = phase[-1] % (2 * np.pi)
         return SignalBlock(np.cos(phase))
+
+
+
+class FMDemodulator:
+    def __init__(self, center):
+        self.step = 2 * np.pi * center / SAMPLE_RATE
+        self.phase = 0.0
+        self.previous = 0j
+        self.channel = StreamingFilter(BAND_HALF_WIDTH, "lowpass", order=8)
+        self.audio = lowpass()
+
+    def process(self, block):
+        phase = self.phase + self.step * np.arange(len(block.samples))
+        self.phase = (phase[-1] + self.step) % (2 * np.pi)
+        # Translate the tuned passband to complex baseband and reject the image.
+        baseband = self.channel.process(block.samples * np.exp(-1j * phase))
+        previous = np.r_[self.previous, baseband[:-1]]
+        self.previous = baseband[-1]
+        message = np.angle(baseband * previous.conj()) * SAMPLE_RATE / (2 * np.pi * FM_DEVIATION)
+        return self.audio.process(np.clip(message, -1, 1))
 
 
 
