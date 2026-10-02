@@ -18,25 +18,20 @@ class SignalBlock:
         object.__setattr__(self, "samples", samples)
 
 
-
 def power(samples):
     return float(np.mean(np.abs(samples) ** 2))
-
 
 
 def rms(samples):
     return power(samples) ** 0.5
 
 
-
 def db_ratio(numerator, denominator=1.0):
     return float(10 * np.log10(max(numerator, 1e-20) / max(denominator, 1e-20)))
 
 
-
 def awgn(rng, noise_power, count=BLOCK_SAMPLES):
     return rng.normal(0, np.sqrt(noise_power), count)
-
 
 
 def path_gain(distance, reference=1.0, exponent=2.0, reference_loss_db=0.0):
@@ -44,7 +39,6 @@ def path_gain(distance, reference=1.0, exponent=2.0, reference_loss_db=0.0):
         raise ValueError("Distances must be positive")
     loss = reference_loss_db + 10 * exponent * np.log10(max(distance / reference, 1))
     return float(10 ** (-loss / 20))
-
 
 
 class StreamingFilter:
@@ -57,15 +51,12 @@ class StreamingFilter:
         return output
 
 
-
 def lowpass(cutoff=VOICE_CUTOFF):
     return StreamingFilter(cutoff, "lowpass")
 
 
-
 def bandpass(center):
     return StreamingFilter((center - BAND_HALF_WIDTH, center + BAND_HALF_WIDTH), "bandpass")
-
 
 
 class FMModulator:
@@ -78,7 +69,6 @@ class FMModulator:
         phase = self.phase + (2 * np.pi / SAMPLE_RATE) * np.cumsum(frequency)
         self.phase = phase[-1] % (2 * np.pi)
         return SignalBlock(np.cos(phase))
-
 
 
 class FMDemodulator:
@@ -100,4 +90,10 @@ class FMDemodulator:
         return self.audio.process(np.clip(message, -1, 1))
 
 
-
+def spectrum(block):
+    samples = block.samples
+    window = np.hanning(len(samples))
+    bins = np.fft.rfft(samples * window)
+    energy = np.abs(bins) ** 2 / (len(samples) * np.sum(window ** 2))
+    energy[1:-1] *= 2
+    return np.fft.rfftfreq(len(samples), 1 / SAMPLE_RATE), energy
