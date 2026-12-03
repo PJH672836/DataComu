@@ -1,0 +1,35 @@
+Read AGENTS.md, docs/PROJECT_SPEC.md, and PLANS.md completely before changing code.
+
+This is a new project. Work autonomously through the build plan, starting at Phase 0.
+
+Important execution rules:
+- Do not implement the whole project as a single monolithic file.
+- Do not fake radio behavior for the UI.
+- Build and verify one phase at a time.
+- Preserve already verified behavior.
+- Run tests after each meaningful change.
+- Update PLANS.md with completed items, decisions, test evidence, and unresolved hardware-only checks.
+- If a real microphone, speaker, or multiple PCs are unavailable in your environment, use synthetic/WAV test sources and localhost multi-process tests rather than stopping.
+- Do not ask me for routine implementation choices. Make the simplest technically sound choice consistent with the project documents and record it.
+- Ask only when a genuine blocker cannot be resolved from the repository instructions.
+- Do not add real RF transmission, RF hardware control, real-world jamming, or interception features.
+
+Begin by:
+1. inspecting the repository,
+2. creating the Phase 0 project structure,
+3. implementing Phase 0,
+4. verifying it,
+5. then continuing to Phase 1 and Phase 2.
+
+Phase 2 is the first major milestone. Do not rush past it.
+At the end of Phase 2, the system must already prove the core concept:
+a synthetic transmitter produces a genuine simulated signal at one virtual frequency; the server spectrum is calculated from that signal; a receiver that starts elsewhere scans measured signal energy and locks to the active frequency.
+
+After Phase 2 is stable, continue through later phases in PLANS.md as far as the environment allows.
+
+When you finish a work session, leave:
+- runnable code,
+- passing tests for completed phases,
+- updated PLANS.md,
+- concise README instructions,
+- a short summary of what is verified versus what still needs physical hardware/LAN testing.

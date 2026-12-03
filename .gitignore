@@ -23,3 +23,6 @@ credentials*
 .idea/
 .vscode/
 .DS_Store
+
+# GUI test captures are generated outputs.
+screenshots/
